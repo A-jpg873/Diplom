@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Сабақ кестесі - QR Attendance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #10b981;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-muted: #9ca3af;
+            --border-color: #e5e7eb;
+            --shadow-primary: 0 10px 25px -3px rgba(79, 70, 229, 0.2);
+            --gradient-secondary: linear-gradient(135deg, #4f46e5, #10b981);
+            --header-height: 70px;
+            --transition: all 0.3s ease;
+        }
+        [data-theme="dark"] {
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --card-bg: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border-color: #374151;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-primary); color: var(--text-primary); line-height: 1.5; min-height: 100vh; transition: var(--transition); }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; width: 100%; }
+        
+        /* NAVIGATION */
+        .navbar { background-color: var(--bg-primary); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 200; backdrop-filter: blur(10px); }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; height: var(--header-height); gap: 16px; }
+        .logo { display: flex; align-items: center; gap: 8px; font-size: 1.3rem; font-weight: 700; text-decoration: none; flex-shrink: 0; }
+        .logo-icon { width: 40px; height: 40px; background: var(--gradient-secondary); border-radius: 8px; display: flex; align-items: center; justify-content: center; transform: rotate(3deg); box-shadow: var(--shadow-primary); }
+        .logo-icon i { font-size: 22px; color: white; transform: rotate(-3deg); }
+        .logo span { background: var(--gradient-secondary); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; }
+        .nav-menu { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: center; }
+        .nav-menu a { color: var(--text-primary); text-decoration: none; font-weight: 500; font-size: 0.95rem; padding: 8px 16px; border-radius: 40px; display: flex; align-items: center; gap: 8px; transition: var(--transition); }
+        .nav-menu a:hover { background-color: var(--bg-secondary); color: var(--primary-color); }
+        .nav-menu a.active { background: var(--gradient-secondary); color: white; box-shadow: var(--shadow-primary); }
+        .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .language-selector { display: flex; gap: 4px; background-color: var(--bg-secondary); padding: 4px; border-radius: 40px; border: 1px solid var(--border-color); }
+        .lang-btn { padding: 6px 12px; border: none; background: none; color: var(--text-secondary); cursor: pointer; border-radius: 30px; font-weight: 600; font-size: 0.75rem; transition: var(--transition); }
+        .lang-btn.active { background: var(--gradient-secondary); color: white; }
+        .theme-toggle { background-color: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 1.1rem; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
+        .theme-toggle:hover { background-color: var(--primary-color); color: white; border-color: var(--primary-color); }
+        .mobile-menu-btn { display: none; background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 1.3rem; cursor: pointer; width: 40px; height: 40px; border-radius: 12px; align-items: center; justify-content: center; }
+        
+        /* SCHEDULE PAGE */
+        .schedule-page { padding: 30px 0; }
+        .schedule-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 30px; }
+        .schedule-header h1 { font-size: 1.8rem; color: var(--primary-color); }
+        .schedule-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+        .schedule-filter { padding: 10px 15px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); min-width: 200px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: 40px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: var(--transition); border: none; font-family: inherit; }
+        .btn-outline { background: transparent; color: var(--primary-color); border: 2px solid var(--primary-color); }
+        .btn-outline:hover { background: var(--primary-color); color: white; transform: translateY(-2px); }
+        
+        .full-schedule { width: 100%; border-collapse: collapse; background: var(--card-bg); border-radius: 16px; overflow: hidden; }
+        .full-schedule th { background: var(--primary-color); color: white; padding: 12px; font-weight: 600; font-size: 0.9rem; }
+        .full-schedule td { border: 1px solid var(--border-color); padding: 12px; vertical-align: top; min-width: 200px; }
+        .time-cell { font-weight: 600; background: var(--bg-secondary); text-align: center; width: 100px; }
+        .current-slot { background: rgba(79, 70, 229, 0.05); }
+        .current-slot .time-cell { background: var(--primary-color); color: white; }
+        .lesson-content { padding: 8px; }
+        .lesson-name { font-weight: 700; color: var(--primary-color); margin-bottom: 8px; font-size: 0.95rem; }
+        .lesson-details { display: flex; flex-direction: column; gap: 4px; font-size: 0.7rem; color: var(--text-secondary); }
+        .lesson-details i { width: 16px; margin-right: 4px; }
+        .lesson-other { color: var(--text-secondary); font-size: 0.75rem; text-align: center; padding: 15px; background: var(--bg-secondary); border-radius: 8px; }
+        .lesson-empty { color: var(--text-muted); text-align: center; padding: 15px; }
+        .schedule-legend { margin-top: 30px; padding: 20px; background: var(--bg-secondary); border-radius: 12px; }
+        .legend-items { display: flex; gap: 20px; margin-top: 10px; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 8px; }
+        .legend-color { width: 20px; height: 20px; border-radius: 4px; }
+        .schedule-scroll { overflow-x: auto; }
+        
+        .info-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 30px; }
+        .info-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; }
+        .info-card i { font-size: 2rem; color: var(--primary-color); margin-bottom: 15px; }
+        .info-card h3 { margin-bottom: 15px; font-size: 1.1rem; }
+        .info-card ul { list-style: none; padding: 0; }
+        .info-card li { padding: 8px 0; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.85rem; }
+        .info-card li:last-child { border-bottom: none; }
+        .info-card li strong { color: var(--text-primary); }
+        
+        @media (max-width: 768px) {
+            :root { --header-height: 60px; }
+            .container { padding: 0 16px; }
+            .logo span { display: none; }
+            .nav-menu { position: fixed; top: var(--header-height); left: -100%; width: 100%; background: var(--card-bg); flex-direction: column; padding: 20px; transition: left 0.3s; z-index: 999; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+            .nav-menu.active { left: 0; }
+            .nav-menu a { width: 100%; padding: 12px 16px; justify-content: center; }
+            .mobile-menu-btn { display: flex; align-items: center; justify-content: center; }
+            .full-schedule td, .full-schedule th { padding: 6px; font-size: 0.7rem; }
+            .info-cards { grid-template-columns: 1fr; }
+            .schedule-header { flex-direction: column; text-align: center; }
+        }
+        @media print { 
+            .navbar, .schedule-controls, .schedule-legend, .info-cards, .nav-right { display: none; } 
+            .full-schedule { margin-top: 20px; }
+        }
+    </style>
+</head>
+<body>
+   <nav class="navbar">
+    <div class="container">
+        <div class="nav-content">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon"><i class="fas fa-qrcode"></i></div>
+                <span>QR Attendance</span>
+            </a>
+            <div class="nav-menu" id="navMenu">
+                <a href="../index.html"><i class="fas fa-home"></i><span>Басты</span></a>
+                <a href="schedule.html" class="active"><i class="fas fa-calendar-alt"></i><span>Кесте</span></a>
+                <!-- Рөлге байланысты динамикалық сілтемелер -->
+                <div id="roleLinks"></div>
+                <a href="profile.html"><i class="fas fa-user"></i><span>Профиль</span></a>
+                <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>Шығу</span></a>
+            </div>
+                <div class="nav-right">
+                    <div class="language-selector">
+                        <button class="lang-btn" data-lang="kk">ҚАЗ</button>
+                        <button class="lang-btn" data-lang="ru">РУС</button>
+                        <button class="lang-btn" data-lang="en">ENG</button>
+                    </div>
+                    <button class="theme-toggle" id="themeToggleBtn"><i class="fas fa-moon"></i></button>
+                    <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="schedule-page">
+        <div class="container">
+            <div class="schedule-header">
+                <h1><i class="fas fa-calendar-alt"></i> Сабақ кестесі</h1>
+                <div class="schedule-controls">
+                    <select id="groupSelect" class="schedule-filter">
+                        <option value="all">Барлық топтар</option>
+                        <optgroup label="РПО (Разработчик ПО)">
+                            <option value="301">301-топ (қазақ)</option>
+                            <option value="302">302-топ (орыс)</option>
+                        </optgroup>
+                        <optgroup label="ТИС (Технологии ИС)">
+                            <option value="303">303-топ (қазақ)</option>
+                            <option value="304">304-топ (орыс)</option>
+                        </optgroup>
+                        <optgroup label="Менеджмент">
+                            <option value="305">305-топ (қазақ)</option>
+                            <option value="306">306-топ (орыс)</option>
+                        </optgroup>
+                        <optgroup label="Туризм">
+                            <option value="307">307-топ (қазақ)</option>
+                            <option value="308">308-топ (орыс)</option>
+                        </optgroup>
+                    </select>
+                    <button class="btn btn-outline" id="printScheduleBtn"><i class="fas fa-print"></i> Басып шығару</button>
+                </div>
+            </div>
+
+            <div class="schedule-table-container" id="scheduleContainer"></div>
+
+            <div class="schedule-legend">
+                <h4>Түсініктеме</h4>
+                <div class="legend-items">
+                    <div class="legend-item"><div class="legend-color" style="background: var(--primary-color);"></div><span>Ағымдағы сабақ</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: var(--secondary-color);"></div><span>Өтілген сабақ</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: var(--bg-secondary);"></div><span>Алдағы сабақ</span></div>
+                </div>
+            </div>
+
+            <div class="info-cards">
+                <div class="info-card">
+                    <i class="fas fa-chalkboard-user"></i>
+                    <h3>Мұғалімдер</h3>
+                    <ul>
+                        <li><strong>Сыдыкова А.Е.</strong> - Мобильді қосымшалар (903)</li>
+                        <li><strong>Смаилова А.М.</strong> - Web-бағдарламалау (905)</li>
+                        <li><strong>Ізбасар Р.Б.</strong> - Ақпаратты қорғау (906)</li>
+                        <li><strong>Аманкелді Д.Қ.</strong> - Компьютерлік желілер (904)</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <i class="fas fa-door-open"></i>
+                    <h3>Кабинеттер</h3>
+                    <ul>
+                        <li><strong>903</strong> - Сыдыкова А.Е.</li>
+                        <li><strong>904</strong> - Аманкелді Д.Қ.</li>
+                        <li><strong>905</strong> - Смаилова А.М.</li>
+                        <li><strong>906</strong> - Ізбасар Р.Б.</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <i class="fas fa-clock"></i>
+                    <h3>Уақыт слоттары</h3>
+                    <ul>
+                        <li>1-пара: 08:00 - 09:20</li>
+                        <li>2-пара: 09:30 - 10:50</li>
+                        <li>3-пара: 11:00 - 12:20</li>
+                        <li>Үлкен үзіліс: 12:20 - 12:50</li>
+                        <li>4-пара: 12:50 - 14:10</li>
+                        <li>5-пара: 14:20 - 15:40</li>
+                        <li>6-пара: 15:50 - 17:10</li>
+                        <li>7-пара: 17:20 - 18:40</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        let currentUser = null;
+
+        // ==================== НАВИГАЦИЯНЫ БАСҚАРУ (РӨЛГЕ БАЙЛАНЫСТЫ) ====================
+        function updateNavigationByRole() {
+            const roleLinksContainer = document.getElementById('roleSpecificLinks');
+            if (!roleLinksContainer) return;
+            
+            if (!currentUser) {
+                roleLinksContainer.innerHTML = '';
+                return;
+            }
+            
+            if (currentUser.type === 'student') {
+                roleLinksContainer.innerHTML = `
+                    <a href="student-dashboard.html" id="navScanner"><i class="fas fa-qrcode"></i><span>Сканер</span></a>
+                    <a href="profile.html" id="navProfile"><i class="fas fa-user"></i><span>Профиль</span></a>
+                `;
+            } else if (currentUser.type === 'teacher') {
+                roleLinksContainer.innerHTML = `
+                    <a href="teacher-dashboard.html" id="navTeacher"><i class="fas fa-clipboard-list"></i><span>Қатысу тізімі</span></a>
+                    <a href="profile.html" id="navProfile"><i class="fas fa-user"></i><span>Профиль</span></a>
+                `;
+            } else if (currentUser.type === 'admin') {
+                roleLinksContainer.innerHTML = `
+                    <a href="admin-dashboard.html" id="navAdmin"><i class="fas fa-user-cog"></i><span>Админ</span></a>
+                    <a href="profile.html" id="navProfile"><i class="fas fa-user"></i><span>Профиль</span></a>
+                `;
+            }
+        }
+
+        // ==================== ТЕМА АУЫСТЫРУ ====================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeBtn = document.getElementById('themeToggleBtn');
+            if (themeBtn) {
+                const icon = themeBtn.querySelector('i');
+                if (icon) icon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                themeBtn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme');
+                    const newTheme = current === 'light' ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    const newIcon = themeBtn.querySelector('i');
+                    if (newIcon) newIcon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                });
+            }
+        }
+
+        // ==================== ТІЛ АУЫСТЫРУ ====================
+        function initLanguage() {
+            const savedLang = localStorage.getItem('language') || 'kk';
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.dataset.lang === savedLang) btn.classList.add('active');
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    localStorage.setItem('language', btn.dataset.lang);
+                });
+            });
+        }
+
+        // ==================== МОБИЛЬДІ МЕНЮ ====================
+        function initMobileMenu() {
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const navMenu = document.getElementById('navMenu');
+            if (mobileBtn && navMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    navMenu.classList.toggle('active');
+                });
+            }
+        }
+
+        // ==================== КЕСТЕНІ ЖҮКТЕУ ====================
+        function loadSchedule() {
+            const groupSelect = document.getElementById('groupSelect');
+            const selectedGroup = groupSelect?.value || 'all';
+            
+            const scheduleData = {
+                days: ['Дүйсенбі', 'Сейсенбі', 'Сәрсенбі', 'Бейсенбі', 'Жұма'],
+                times: ['08:00-09:20', '09:30-10:50', '11:00-12:20', '12:50-14:10', '14:20-15:40', '15:50-17:10', '17:20-18:40'],
+                lessons: {
+                    'Дүйсенбі': [
+                        { name: 'Мобильді қосымшалар', room: '903', teacher: 'Сыдыкова А.Е.', groups: ['301', '302'] },
+                        { name: 'Web-бағдарламалау', room: '905', teacher: 'Смаилова А.М.', groups: ['303', '304'] },
+                        { name: 'Ақпаратты қорғау', room: '906', teacher: 'Ізбасар Р.Б.', groups: ['305', '306'] },
+                        { name: 'Компьютерлік желілер', room: '904', teacher: 'Аманкелді Д.Қ.', groups: ['307', '308'] },
+                        { name: 'Практикалық сабақ', room: '903', teacher: 'Сыдыкова А.Е.', groups: ['305', '306'] },
+                        { name: 'Семинар', room: '905', teacher: 'Смаилова А.М.', groups: ['307', '308'] },
+                        { name: '-', room: '', teacher: '', groups: [] }
+                    ],
+                    'Сейсенбі': [
+                        { name: 'Web-бағдарламалау', room: '905', teacher: 'Смаилова А.М.', groups: ['301', '302'] },
+                        { name: 'Компьютерлік желілер', room: '904', teacher: 'Аманкелді Д.Қ.', groups: ['303', '304'] },
+                        { name: 'Мобильді қосымшалар', room: '903', teacher: 'Сыдыкова А.Е.', groups: ['305', '306'] },
+                        { name: 'Ақпаратты қорғау', room: '906', teacher: 'Ізбасар Р.Б.', groups: ['307', '308'] },
+                        { name: 'Зертханалық жұмыс', room: '904', teacher: 'Аманкелді Д.Қ.', groups: ['301', '302'] },
+                        { name: 'Курстық жоба', room: '906', teacher: 'Ізбасар Р.Б.', groups: ['303', '304'] },
+                        { name: '-', room: '', teacher: '', groups: [] }
+                    ],
+                    'Сәрсенбі': [
+                        { name: 'Ақпаратты қорғау', room: '906', teacher: 'Ізбасар Р.Б.', groups: ['301', '302'] },
+                        { name: 'Мобильді қосымшалар', room: '903', teacher: 'Сыдыкова А.Е.', groups: ['303', '304'] },
+                        { name: 'Компьютерлік желілер', room: '904', teacher: 'Аманкелді Д.Қ.', groups: ['305', '306'] },
+                        { name: 'Web-бағдарламалау', room: '905', teacher: 'Смаилова А.М.', groups: ['307', '308'] },
+                        { name: 'Диплом алды практика', room: '905', teacher: 'Смаилова А.М.', groups: ['301', '302'] },
+                        { name: 'Ғылыми жоба', room: '903', teacher: 'Сыдыкова А.Е.', groups: ['303', '304'] },
+                        { name: '-', room: '', teacher: '', groups: [] }
+                    ],
+                    'Бейсенбі': [
+                        { name: 'Компьютерлік желілер', room: '904', teacher: 'Аманкелді Д.Қ.', groups: ['301', '302'] },
+                        { name: 'Ақпаратты қорғау', room: '906', teacher: 'Ізбасар Р.Б.', groups: ['303', '304'] },
+                        { name: 'Web-бағдарламалау', room: '905', teacher: 'Смаилова А.М.', groups: ['305', '306'] },
+                        { name: 'Мобильді қосымшалар', room: '903', teacher: 'Сыдыкова А.Е.', groups: ['307', '308'] },
+                        { name: 'Кәсіптік практика', room: '904', teacher: 'Аманкелді Д.Қ.', groups: ['305', '306'] },
+                        { name: 'Шеберлік сағаты', room: '906', teacher: 'Ізбасар Р.Б.', groups: ['307', '308'] },
+                        { name: '-', room: '', teacher: '', groups: [] }
+                    ],
+                    'Жұма': [
+                        { name: 'Семинар', room: '905', teacher: 'Смаилова А.М.', groups: ['301', '302'] },
+                        { name: 'Компьютерлік желілер', room: '904', teacher: 'Аманкелді Д.Қ.', groups: ['303', '304'] },
+                        { name: 'Мобильді қосымшалар', room: '903', teacher: 'Сыдыкова А.Е.', groups: ['305', '306'] },
+                        { name: 'Web-бағдарламалау', room: '905', teacher: 'Смаилова А.М.', groups: ['307', '308'] },
+                        { name: 'Ақпаратты қорғау', room: '906', teacher: 'Ізбасар Р.Б.', groups: ['301', '302'] },
+                        { name: 'Зертханалық жұмыс', room: '903', teacher: 'Сыдыкова А.Е.', groups: ['303', '304'] },
+                        { name: 'Консультация', room: '904', teacher: 'Аманкелді Д.Қ.', groups: ['305', '306'] }
+                    ]
+                }
+            };
+
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentTime = currentHour * 60 + currentMinute;
+
+            let html = '<div class="schedule-scroll"><table class="full-schedule">';
+            html += '<thead><tr><th>Уақыт</th>';
+            scheduleData.days.forEach(day => { html += `<th>${day}</th>`; });
+            html += '</tr></thead><tbody>';
+
+            scheduleData.times.forEach((time, idx) => {
+                const [startHour, startMinute] = time.split('-')[0].split(':');
+                const startMinutes = parseInt(startHour) * 60 + parseInt(startMinute);
+                const isCurrentSlot = startMinutes <= currentTime && currentTime < startMinutes + 80;
+                
+                html += `<tr class="${isCurrentSlot ? 'current-slot' : ''}">
+                    <td class="time-cell">${time}</td>`;
+                
+                scheduleData.days.forEach(day => {
+                    const lesson = scheduleData.lessons[day][idx];
+                    let lessonHtml = '';
+                    
+                    if (lesson.name !== '-' && lesson.groups && (selectedGroup === 'all' || lesson.groups.includes(selectedGroup))) {
+                        lessonHtml = `<div class="lesson-content">
+                            <div class="lesson-name">${lesson.name}</div>
+                            <div class="lesson-details">
+                                <span><i class="fas fa-door-open"></i> ${lesson.room} кабинет</span>
+                                <span><i class="fas fa-chalkboard-user"></i> ${lesson.teacher}</span>
+                                <span><i class="fas fa-users"></i> ${lesson.groups.join(', ')}-топтар</span>
+                            </div>
+                        </div>`;
+                    } else if (lesson.name !== '-' && selectedGroup !== 'all' && lesson.groups && !lesson.groups.includes(selectedGroup)) {
+                        lessonHtml = `<div class="lesson-other"><i class="fas fa-users"></i> Басқа топ (${lesson.groups.join(', ')})</div>`;
+                    } else if (lesson.name !== '-' && (!lesson.groups || lesson.groups.length === 0)) {
+                        lessonHtml = `<div class="lesson-content">
+                            <div class="lesson-name">${lesson.name}</div>
+                            <div class="lesson-details">
+                                <span><i class="fas fa-door-open"></i> ${lesson.room} кабинет</span>
+                                <span><i class="fas fa-chalkboard-user"></i> ${lesson.teacher}</span>
+                            </div>
+                        </div>`;
+                    } else {
+                        lessonHtml = `<div class="lesson-empty">-</div>`;
+                    }
+                    html += `<td>${lessonHtml}</td>`;
+                });
+                html += '</tr>';
+            });
+
+            html += '</tbody></table></div>';
+            document.getElementById('scheduleContainer').innerHTML = html;
+        }
+
+        // ==================== ШЫҒУ ====================
+        function logout() {
+            sessionStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        // ==================== БЕТ ЖҮКТЕЛГЕНДЕ ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            initTheme();
+            initLanguage();
+            initMobileMenu();
+            updateNavigationByRole();
+            loadSchedule();
+
+            document.getElementById('groupSelect')?.addEventListener('change', loadSchedule);
+            document.getElementById('printScheduleBtn')?.addEventListener('click', () => window.print());
+            document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>

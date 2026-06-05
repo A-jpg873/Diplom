@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>QR Attendance | Сабаққа қатысуды тіркеу жүйесі</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* ==================== ROOT VARIABLES ==================== */
+        :root {
+            --primary-color: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary-color: #10b981;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f3f4f6;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px -3px rgba(79,70,229,0.2);
+            --gradient-primary: linear-gradient(135deg, #4f46e5, #8b5cf6);
+            --gradient-secondary: linear-gradient(135deg, #4f46e5, #10b981);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border-color: #374151;
+            --card-bg: #1f2937;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ==================== НАВИГАЦИЯ ==================== */
+        .navbar {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon i {
+            font-size: 22px;
+            color: white;
+        }
+
+        .logo span {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-menu a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 0;
+        }
+
+        .nav-menu a:hover {
+            color: var(--primary-color);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 4px;
+            background-color: var(--bg-secondary);
+            padding: 4px;
+            border-radius: 40px;
+        }
+
+        .lang-btn {
+            padding: 5px 12px;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .lang-btn.active {
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: var(--bg-secondary);
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        /* ==================== HERO ==================== */
+        .hero {
+            padding: 60px 0;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .hero-content {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .hero-text {
+            flex: 1;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: var(--gradient-secondary);
+            color: white;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .gradient-text {
+            background: var(--gradient-secondary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 40px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+        }
+
+        .hero-image {
+            flex: 1;
+        }
+
+        .qr-phone-mockup {
+            background: var(--bg-secondary);
+            border-radius: 40px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .phone-screen {
+            background: var(--bg-primary);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .qr-animation {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-animation i {
+            font-size: 80px;
+            color: black;
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-color);
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            50% { top: 100%; }
+            100% { top: 0; }
+        }
+
+        /* ==================== FEATURES ==================== */
+        .features {
+            padding: 80px 0;
+            background: var(--bg-secondary);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(79,70,229,0.1), rgba(16,185,129,0.1));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .feature-icon i {
+            font-size: 32px;
+            color: var(--primary-color);
+        }
+
+        /* ==================== STEPS ==================== */
+        .how-it-works {
+            padding: 80px 0;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+
+        .step {
+            text-align: center;
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-secondary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 15px;
+        }
+
+        .step-icon {
+            font-size: 40px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        /* ==================== CLASSROOMS ==================== */
+        .classrooms-section {
+            padding: 80px 0;
+            background: var(--bg-secondary);
+        }
+
+        .classrooms-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+        }
+
+        .classroom-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .classroom-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .classroom-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, rgba(79,70,229,0.1), rgba(16,185,129,0.1));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+        }
+
+        .classroom-icon i {
+            font-size: 24px;
+            color: var(--primary-color);
+        }
+
+        .classroom-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .classroom-subject {
+            font-weight: 600;
+            margin: 8px 0;
+        }
+
+        .classroom-teacher {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .classroom-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        .tag {
+            background: var(--bg-secondary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+        }
+
+        .classroom-qr-demo {
+            background: var(--bg-secondary);
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .classroom-qr-demo i {
+            color: black;
+        }
+
+        .qr-demo-text {
+            font-size: 10px;
+            font-family: monospace;
+        }
+
+        /* ==================== CTA ==================== */
+        .cta {
+            padding: 80px 0;
+            background: var(--gradient-secondary);
+            text-align: center;
+            color: white;
+        }
+
+        .cta h2 {
+            margin-bottom: 15px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .cta .btn-primary {
+            background: white;
+            color: var(--primary-color);
+        }
+
+        .cta .btn-outline {
+            border: 2px solid white;
+            color: white;
+        }
+
+        /* ==================== FAQ ==================== */
+        .faq {
+            padding: 80px 0;
+        }
+
+        .faq-grid {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+
+        .faq-question {
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .faq-question i {
+            transition: transform 0.3s;
+        }
+
+        .faq-item.active .faq-question i {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            padding: 0 25px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s;
+            color: var(--text-secondary);
+        }
+
+        .faq-item.active .faq-answer {
+            padding: 0 25px 20px;
+            max-height: 200px;
+        }
+
+        /* ==================== FOOTER ==================== */
+        .footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 60px 0 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 20px;
+        }
+
+        .footer-section a {
+            display: block;
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 8px;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary-color);
+        }
+
+        .footer-section p {
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+                position: fixed;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: var(--bg-primary);
+                flex-direction: column;
+                padding: 20px;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .nav-menu.active {
+                display: flex;
+            }
+            .mobile-menu-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .hero-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            .hero-buttons {
+                justify-content: center;
+            }
+            .hero-stats {
+                justify-content: center;
+            }
+            .classrooms-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .footer-section p {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .classrooms-grid {
+                grid-template-columns: 1fr;
+            }
+            .steps {
+                grid-template-columns: 1fr;
+            }
+            .hero-title {
+                font-size: 2rem;
+            }
+            .hero-stats {
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <span>QR Attendance</span>
+                </a>
+                
+                <div class="nav-menu" id="navMenu">
+                    <a href="index.html" class="active" id="navHome">Басты</a>
+                    <a href="#classrooms-section" id="navClassrooms">Аудиториялар</a>
+                    <a href="#faq" id="navFaq">Сұрақ-жауап</a>
+                </div>
+                
+                <div class="nav-right">
+                    <div class="auth-buttons">
+                        <a href="pages/login.html" class="btn btn-outline" id="loginBtn">
+                            <i class="fas fa-sign-in-alt"></i> <span>Кіру</span>
+                        </a>
+                        <a href="pages/register.html" class="btn btn-primary" id="registerBtn">
+                            <i class="fas fa-user-plus"></i> <span>Тіркелу</span>
+                        </a>
+                    </div>
+                    
+                    <div class="language-selector">
+                        <button class="lang-btn" data-lang="kk">ҚАЗ</button>
+                        <button class="lang-btn" data-lang="ru">РУС</button>
+                        <button class="lang-btn" data-lang="en">ENG</button>
+                    </div>
+                    
+                    <button class="theme-toggle" id="themeToggleBtn">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO СЕКЦИЯ -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <div class="hero-badge" id="heroBadge">
+                        <i class="fas fa-star"></i> <span>Заманауи шешім</span>
+                    </div>
+                    
+                    <h1 class="hero-title">
+                        <span class="gradient-text" id="titlePart1">QR код</span>
+                        <span id="titlePart2">арқылы</span><br>
+                        <span id="titlePart3">сабаққа қатысуды тіркеу</span>
+                    </h1>
+                    
+                    <p class="hero-subtitle" id="heroSubtitle">
+                        Әр аудиторияның өзінің бірегей QR коды. Студенттер бір сканерлеу арқылы сабаққа қатысқанын тіркейді.
+                    </p>
+                    
+                    <div class="hero-buttons">
+                        <a href="pages/register.html" class="btn btn-primary" id="ctaStudentBtn">
+                            <i class="fas fa-user-plus"></i> <span>Студент ретінде тіркелу</span>
+                        </a>
+                        <a href="pages/login.html?type=teacher" class="btn btn-outline" id="ctaTeacherBtn">
+                            <i class="fas fa-chalkboard-user"></i> <span>Оқытушы кіру</span>
+                        </a>
+                    </div>
+                    
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <span class="stat-number" id="statRooms">4</span>
+                            <span class="stat-label" id="statRoomsLabel">Аудитория</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="statStudents">8</span>
+                            <span class="stat-label" id="statStudentsLabel">Студент</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="statAttendance">156</span>
+                            <span class="stat-label" id="statAttendanceLabel">Қатысу</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hero-image">
+                    <div class="qr-phone-mockup">
+                        <div class="phone-screen">
+                            <div class="qr-animation">
+                                <i class="fas fa-qrcode"></i>
+                                <div class="scan-line"></div>
+                            </div>
+                            <p id="qrLabel">Әр аудиторияда жеке QR код</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- МҮМКІНДІКТЕР -->
+    <section class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title" id="featuresTitle">Неліктен бізді таңдайсыз?</h2>
+                <p class="section-subtitle" id="featuresSubtitle">Қарапайым әрі ыңғайлы жүйе.</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                    <h3 id="fastTitle">Жылдам тіркеу</h3>
+                    <p id="fastDesc">Бір секунд ішінде QR кодты сканерлеп, сабаққа қатысқаныңызды тіркеңіз.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3 id="securityTitle">Алдаудан қорғау</h3>
+                    <p id="securityDesc">Геолокация тексеруі арқылы студенттер тек аудитория ішінде тіркеле алады.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3 id="statsTitle">Толық статистика</h3>
+                    <p id="statsDesc">Оқытушылар әр сабақтың қатысу тізімін көре алады және Excel-ге экспорттайды.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-language"></i></div>
+                    <h3 id="langTitle">3 тілде қолдау</h3>
+                    <p id="langDesc">Қазақ, орыс және ағылшын тілдерінде интерфейс.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ҚАЛАЙ ЖҰМЫС ІСТЕЙДІ -->
+    <section class="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title" id="howTitle">Қалай жұмыс істейді?</h2>
+                <p class="section-subtitle" id="howSubtitle">4 қарапайым қадам</p>
+            </div>
+            
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-icon"><i class="fas fa-user-plus"></i></div>
+                    <h3 id="step1Title">Студент тіркеледі</h3>
+                    <p id="step1Desc">Студент өз мәліметтерін толтырады</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-icon"><i class="fas fa-chalkboard-user"></i></div>
+                    <h3 id="step2Title">Оқытушы кіреді</h3>
+                    <p id="step2Desc">Оқытушы арнайы логинмен кіреді</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-icon"><i class="fas fa-qrcode"></i></div>
+                    <h3 id="step3Title">QR код сканерлеу</h3>
+                    <p id="step3Desc">Студенттер QR кодты сканерлейді</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-icon"><i class="fas fa-clipboard-list"></i></div>
+                    <h3 id="step4Title">Оқытушы көреді</h3>
+                    <p id="step4Desc">Оқытушы қатысу тізімін көреді</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- АУДИТОРИЯЛАР -->
+    <section class="classrooms-section" id="classrooms-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title" id="classroomsTitle">Біздің аудиториялар</h2>
+                <p class="section-subtitle" id="classroomsSubtitle">Әр аудиторияның өзінің бірегей QR коды және мамандандырылған пәндері бар</p>
+            </div>
+            
+            <div class="classrooms-grid" id="classroomsGrid"></div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <div class="container">
+            <h2 id="ctaTitle">Бүгін бастаңыз!</h2>
+            <p id="ctaSubtitle">Жүйеге кіріп, сабаққа қатысуды тіркеуді бастаңыз.</p>
+            <div class="cta-buttons">
+                <a href="pages/register.html" class="btn btn-primary" id="ctaRegisterBtn">
+                    <i class="fas fa-user-plus"></i> <span>Студент ретінде тіркелу</span>
+                </a>
+                <a href="pages/login.html" class="btn btn-outline" id="ctaLoginBtn">
+                    <i class="fas fa-sign-in-alt"></i> <span>Кіру</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" id="faq">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title" id="faqTitle">Жиі қойылатын сұрақтар</h2>
+                <p class="section-subtitle" id="faqSubtitle">Көпшілікті қызықтыратын сұрақтарға жауаптар</p>
+            </div>
+            
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span id="faqQ1">Студенттер қалай тіркеледі?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="faqA1">
+                        Студенттер «Тіркелу» бетіне өтіп, аты-жөнін, курсын, тобын және құпия сөзін толтырады.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span id="faqQ2">Оқытушылар қалай кіреді?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="faqA2">
+                        Оқытушылар «Кіру» бетінде «Оқытушы» режимін таңдап, өздерінің арнайы логинімен кіреді.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span id="faqQ3">QR кодты қалай сканерлеймін?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer" id="faqA3">
+                        Студент панеліндегі сканерді ашып, аудиториядағы QR кодты бағыттаңыз. Бірнеше секунд ішінде қатысуыңыз тіркеледі.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="logo" style="margin-bottom: 15px;">
+                        <div class="logo-icon" style="width: 36px; height: 36px;">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                        <span>QR Attendance</span>
+                    </div>
+                    <p id="footerDesc">Заманауи қатысуды тіркеу жүйесі.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 id="footerLinks">Сілтемелер</h4>
+                    <a href="pages/login.html" id="footerLogin">Кіру</a>
+                    <a href="pages/register.html" id="footerRegister">Тіркелу</a>
+                    <a href="#classrooms-section" id="footerClassrooms">Аудиториялар</a>
+                    <a href="#faq" id="footerFaq">Сұрақ-жауап</a>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 id="footerContact">Байланыс</h4>
+                    <p><i class="fas fa-envelope"></i> info@qr-attendance.kz</p>
+                    <p><i class="fas fa-phone"></i> +7 (777) 123-45-67</p>
+                    <p><i class="fas fa-map-marker-alt"></i> <span id="footerAddress">Астана, Қазақстан</span></p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p id="footerCopyright">© 2026 QR Attendance. Барлық құқықтар қорғалған.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== ТІЛ АУДАРУЛАР ====================
+        const translations = {
+            kk: {
+                navHome: 'Басты',
+                navClassrooms: 'Аудиториялар',
+                navFaq: 'Сұрақ-жауап',
+                loginBtn: 'Кіру',
+                registerBtn: 'Тіркелу',
+                heroBadge: 'Заманауи шешім',
+                titlePart1: 'QR код',
+                titlePart2: 'арқылы',
+                titlePart3: 'сабаққа қатысуды тіркеу',
+                heroSubtitle: 'Әр аудиторияның өзінің бірегей QR коды. Студенттер бір сканерлеу арқылы сабаққа қатысқанын тіркейді.',
+                ctaStudent: 'Студент ретінде тіркелу',
+                ctaTeacher: 'Оқытушы кіру',
+                statRooms: 'Аудитория',
+                statStudents: 'Студент',
+                statAttendance: 'Қатысу',
+                qrLabel: 'Әр аудиторияда жеке QR код',
+                featuresTitle: 'Неліктен бізді таңдайсыз?',
+                featuresSubtitle: 'Қарапайым әрі ыңғайлы жүйе.',
+                fastTitle: 'Жылдам тіркеу',
+                fastDesc: 'Бір секунд ішінде QR кодты сканерлеп, сабаққа қатысқаныңызды тіркеңіз.',
+                securityTitle: 'Алдаудан қорғау',
+                securityDesc: 'Геолокация тексеруі арқылы студенттер тек аудитория ішінде тіркеле алады.',
+                statsTitle: 'Толық статистика',
+                statsDesc: 'Оқытушылар әр сабақтың қатысу тізімін көре алады және Excel-ге экспорттайды.',
+                langTitle: '3 тілде қолдау',
+                langDesc: 'Қазақ, орыс және ағылшын тілдерінде интерфейс.',
+                howTitle: 'Қалай жұмыс істейді?',
+                howSubtitle: '4 қарапайым қадам',
+                step1Title: 'Студент тіркеледі',
+                step1Desc: 'Студент өз мәліметтерін толтырады',
+                step2Title: 'Оқытушы кіреді',
+                step2Desc: 'Оқытушы арнайы логинмен кіреді',
+                step3Title: 'QR код сканерлеу',
+                step3Desc: 'Студенттер QR кодты сканерлейді',
+                step4Title: 'Оқытушы көреді',
+                step4Desc: 'Оқытушы қатысу тізімін көреді',
+                classroomsTitle: 'Біздің аудиториялар',
+                classroomsSubtitle: 'Әр аудиторияның өзінің бірегей QR коды және мамандандырылған пәндері бар',
+                ctaTitle: 'Бүгін бастаңыз!',
+                ctaSubtitle: 'Жүйеге кіріп, сабаққа қатысуды тіркеуді бастаңыз.',
+                faqTitle: 'Жиі қойылатын сұрақтар',
+                faqSubtitle: 'Көпшілікті қызықтыратын сұрақтарға жауаптар',
+                faqQ1: 'Студенттер қалай тіркеледі?',
+                faqA1: 'Студенттер «Тіркелу» бетіне өтіп, аты-жөнін, курсын, тобын және құпия сөзін толтырады.',
+                faqQ2: 'Оқытушылар қалай кіреді?',
+                faqA2: 'Оқытушылар «Кіру» бетінде «Оқытушы» режимін таңдап, өздерінің арнайы логинімен кіреді.',
+                faqQ3: 'QR кодты қалай сканерлеймін?',
+                faqA3: 'Студент панеліндегі сканерді ашып, аудиториядағы QR кодты бағыттаңыз.',
+                footerDesc: 'Заманауи қатысуды тіркеу жүйесі.',
+                footerLinks: 'Сілтемелер',
+                footerContact: 'Байланыс',
+                footerAddress: 'Астана, Қазақстан',
+                footerCopyright: '© 2026 QR Attendance. Барлық құқықтар қорғалған.'
+            },
+            ru: {
+                navHome: 'Главная',
+                navClassrooms: 'Аудитории',
+                navFaq: 'Вопрос-ответ',
+                loginBtn: 'Вход',
+                registerBtn: 'Регистрация',
+                heroBadge: 'Современное решение',
+                titlePart1: 'QR код',
+                titlePart2: 'для',
+                titlePart3: 'учета посещаемости',
+                heroSubtitle: 'У каждой аудитории свой уникальный QR код. Студенты отмечаются одним сканированием.',
+                ctaStudent: 'Регистрация студента',
+                ctaTeacher: 'Вход преподавателя',
+                statRooms: 'Аудиторий',
+                statStudents: 'Студентов',
+                statAttendance: 'Посещаемость',
+                qrLabel: 'В каждой аудитории свой QR код',
+                featuresTitle: 'Почему выбирают нас?',
+                featuresSubtitle: 'Простая и удобная система.',
+                fastTitle: 'Быстрая отметка',
+                fastDesc: 'За секунду отсканируйте QR код и отметьте свое присутствие.',
+                securityTitle: 'Защита от обмана',
+                securityDesc: 'Каждый студент входит только со своим аккаунтом.',
+                statsTitle: 'Полная статистика',
+                statsDesc: 'Преподаватели видят список присутствующих.',
+                langTitle: '3 языка поддержка',
+                langDesc: 'Интерфейс на казахском, русском и английском языках.',
+                howTitle: 'Как это работает?',
+                howSubtitle: '4 простых шага',
+                step1Title: 'Студент регистрируется',
+                step1Desc: 'Студент заполняет данные',
+                step2Title: 'Преподаватель входит',
+                step2Desc: 'Преподаватель входит по логину',
+                step3Title: 'Сканирование QR кода',
+                step3Desc: 'Студенты сканируют QR код',
+                step4Title: 'Преподаватель видит',
+                step4Desc: 'Преподаватель видит список',
+                classroomsTitle: 'Наши аудитории',
+                classroomsSubtitle: 'У каждой аудитории свой QR код и специализированные предметы',
+                ctaTitle: 'Начните сегодня!',
+                ctaSubtitle: 'Войдите в систему и начните отмечать посещаемость.',
+                faqTitle: 'Часто задаваемые вопросы',
+                faqSubtitle: 'Ответы на популярные вопросы',
+                faqQ1: 'Как регистрируются студенты?',
+                faqA1: 'Студенты переходят на страницу «Регистрация» и заполняют ФИО, курс, группу и пароль.',
+                faqQ2: 'Как входят преподаватели?',
+                faqA2: 'Преподаватели на странице «Вход» выбирают режим «Преподаватель» и входят со своим логином.',
+                faqQ3: 'Как сканировать QR код?',
+                faqA3: 'Откройте сканер в панели студента и наведите на QR код в аудитории.',
+                footerDesc: 'Современная система учета посещаемости.',
+                footerLinks: 'Ссылки',
+                footerContact: 'Контакты',
+                footerAddress: 'Астана, Казахстан',
+                footerCopyright: '© 2026 QR Attendance. Все права защищены.'
+            },
+            en: {
+                navHome: 'Home',
+                navClassrooms: 'Classrooms',
+                navFaq: 'FAQ',
+                loginBtn: 'Login',
+                registerBtn: 'Register',
+                heroBadge: 'Modern Solution',
+                titlePart1: 'QR code',
+                titlePart2: 'attendance',
+                titlePart3: 'tracking system',
+                heroSubtitle: 'Each classroom has its own unique QR code. Students mark attendance with one scan.',
+                ctaStudent: 'Register as student',
+                ctaTeacher: 'Teacher login',
+                statRooms: 'Classrooms',
+                statStudents: 'Students',
+                statAttendance: 'Attendance',
+                qrLabel: 'Each classroom has its own QR code',
+                featuresTitle: 'Why choose us?',
+                featuresSubtitle: 'Simple and convenient system.',
+                fastTitle: 'Fast check-in',
+                fastDesc: 'Scan QR code in seconds and mark your attendance.',
+                securityTitle: 'Anti-cheating',
+                securityDesc: 'Each student logs in with their own account.',
+                statsTitle: 'Full statistics',
+                statsDesc: 'Teachers see attendance lists.',
+                langTitle: '3 languages support',
+                langDesc: 'Interface in Kazakh, Russian and English.',
+                howTitle: 'How it works?',
+                howSubtitle: '4 simple steps',
+                step1Title: 'Student registers',
+                step1Desc: 'Student fills in details',
+                step2Title: 'Teacher logs in',
+                step2Desc: 'Teacher logs in with login',
+                step3Title: 'Scan QR code',
+                step3Desc: 'Students scan QR code',
+                step4Title: 'Teacher sees',
+                step4Desc: 'Teacher sees attendance list',
+                classroomsTitle: 'Our classrooms',
+                classroomsSubtitle: 'Each classroom has its own QR code and specialized subjects',
+                ctaTitle: 'Start today!',
+                ctaSubtitle: 'Login and start tracking attendance.',
+                faqTitle: 'FAQ',
+                faqSubtitle: 'Answers to popular questions',
+                faqQ1: 'How do students register?',
+                faqA1: 'Students go to Register page and fill in details.',
+                faqQ2: 'How do teachers log in?',
+                faqA2: 'Teachers select Teacher mode on Login page.',
+                faqQ3: 'How to scan QR code?',
+                faqA3: 'Open scanner in student dashboard and point at QR code.',
+                footerDesc: 'Modern attendance tracking system.',
+                footerLinks: 'Links',
+                footerContact: 'Contact',
+                footerAddress: 'Astana, Kazakhstan',
+                footerCopyright: '© 2026 QR Attendance. All rights reserved.'
+            }
+        };
+
+        // ==================== ТЕМА АУЫСТЫРУ ====================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeIcon = document.querySelector('#themeToggleBtn i');
+            if (themeIcon) {
+                themeIcon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            const themeIcon = document.querySelector('#themeToggleBtn i');
+            if (themeIcon) {
+                themeIcon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+
+        // ==================== ТІЛ АУЫСТЫРУ ====================
+        function changeLanguage(lang) {
+            localStorage.setItem('language', lang);
+            
+            // Тіл батырмаларын белсенді ету
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.lang === lang) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            const t = translations[lang];
+            if (!t) return;
+            
+            // Навигация
+            document.getElementById('navHome').textContent = t.navHome;
+            document.getElementById('navClassrooms').textContent = t.navClassrooms;
+            document.getElementById('navFaq').textContent = t.navFaq;
+            document.querySelector('#loginBtn span').textContent = t.loginBtn;
+            document.querySelector('#registerBtn span').textContent = t.registerBtn;
+            
+            // Hero секция
+            document.querySelector('#heroBadge span').textContent = t.heroBadge;
+            document.getElementById('titlePart1').textContent = t.titlePart1;
+            document.getElementById('titlePart2').textContent = t.titlePart2;
+            document.getElementById('titlePart3').textContent = t.titlePart3;
+            document.getElementById('heroSubtitle').textContent = t.heroSubtitle;
+            document.querySelector('#ctaStudentBtn span').textContent = t.ctaStudent;
+            document.querySelector('#ctaTeacherBtn span').textContent = t.ctaTeacher;
+            document.getElementById('statRoomsLabel').textContent = t.statRooms;
+            document.getElementById('statStudentsLabel').textContent = t.statStudents;
+            document.getElementById('statAttendanceLabel').textContent = t.statAttendance;
+            document.getElementById('qrLabel').textContent = t.qrLabel;
+            
+            // Мүмкіндіктер
+            document.getElementById('featuresTitle').textContent = t.featuresTitle;
+            document.getElementById('featuresSubtitle').textContent = t.featuresSubtitle;
+            document.getElementById('fastTitle').textContent = t.fastTitle;
+            document.getElementById('fastDesc').textContent = t.fastDesc;
+            document.getElementById('securityTitle').textContent = t.securityTitle;
+            document.getElementById('securityDesc').textContent = t.securityDesc;
+            document.getElementById('statsTitle').textContent = t.statsTitle;
+            document.getElementById('statsDesc').textContent = t.statsDesc;
+            document.getElementById('langTitle').textContent = t.langTitle;
+            document.getElementById('langDesc').textContent = t.langDesc;
+            
+            // Қалай жұмыс істейді
+            document.getElementById('howTitle').textContent = t.howTitle;
+            document.getElementById('howSubtitle').textContent = t.howSubtitle;
+            document.getElementById('step1Title').textContent = t.step1Title;
+            document.getElementById('step1Desc').textContent = t.step1Desc;
+            document.getElementById('step2Title').textContent = t.step2Title;
+            document.getElementById('step2Desc').textContent = t.step2Desc;
+            document.getElementById('step3Title').textContent = t.step3Title;
+            document.getElementById('step3Desc').textContent = t.step3Desc;
+            document.getElementById('step4Title').textContent = t.step4Title;
+            document.getElementById('step4Desc').textContent = t.step4Desc;
+            
+            // Аудиториялар
+            document.getElementById('classroomsTitle').textContent = t.classroomsTitle;
+            document.getElementById('classroomsSubtitle').textContent = t.classroomsSubtitle;
+            
+            // CTA
+            document.getElementById('ctaTitle').textContent = t.ctaTitle;
+            document.getElementById('ctaSubtitle').textContent = t.ctaSubtitle;
+            document.querySelector('#ctaRegisterBtn span').textContent = t.ctaStudent;
+            document.querySelector('#ctaLoginBtn span').textContent = t.loginBtn;
+            
+            // FAQ
+            document.getElementById('faqTitle').textContent = t.faqTitle;
+            document.getElementById('faqSubtitle').textContent = t.faqSubtitle;
+            document.getElementById('faqQ1').textContent = t.faqQ1;
+            document.getElementById('faqA1').textContent = t.faqA1;
+            document.getElementById('faqQ2').textContent = t.faqQ2;
+            document.getElementById('faqA2').textContent = t.faqA2;
+            document.getElementById('faqQ3').textContent = t.faqQ3;
+            document.getElementById('faqA3').textContent = t.faqA3;
+            
+            // Footer
+            document.getElementById('footerDesc').textContent = t.footerDesc;
+            document.getElementById('footerLinks').textContent = t.footerLinks;
+            document.getElementById('footerLogin').textContent = t.loginBtn;
+            document.getElementById('footerRegister').textContent = t.registerBtn;
+            document.getElementById('footerClassrooms').textContent = t.navClassrooms;
+            document.getElementById('footerFaq').textContent = t.navFaq;
+            document.getElementById('footerContact').textContent = t.footerContact;
+            document.getElementById('footerAddress').textContent = t.footerAddress;
+            document.getElementById('footerCopyright').textContent = t.footerCopyright;
+        }
+
+        // ==================== АУДИТОРИЯЛАРДЫ КӨРСЕТУ ====================
+        function displayClassrooms() {
+            const grid = document.getElementById('classroomsGrid');
+            if (!grid) return;
+            
+            const rooms = [
+                { number: "903", subject: "Микроконтроллерлеу", teacher: "Ізбасар Р.Б.", tags: ["Arduino", "C++", "RPi"], icon: "fa-microchip" },
+                { number: "904", subject: "Мобильді қосымша", teacher: "Сыдыкова А.Е.", tags: ["Android", "iOS", "Flutter"], icon: "fa-mobile-alt" },
+                { number: "905", subject: "Web бағдарламалау", teacher: "Смаилова А.М.", tags: ["HTML/CSS", "JS", "React"], icon: "fa-code" },
+                { number: "906", subject: "Бұлтты есептеу", teacher: "Аманкелді Д.Қ.", tags: ["AWS", "Azure", "Docker"], icon: "fa-cloud" }
+            ];
+            
+            grid.innerHTML = rooms.map(room => `
+                <div class="classroom-card">
+                    <div class="classroom-icon">
+                        <i class="fas ${room.icon}"></i>
+                    </div>
+                    <div class="classroom-number">${room.number}</div>
+                    <div class="classroom-subject">${room.subject}</div>
+                    <div class="classroom-teacher">
+                        <i class="fas fa-chalkboard-user"></i> ${room.teacher}
+                    </div>
+                    <div class="classroom-tags">
+                        ${room.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                    <div class="classroom-qr-demo">
+                        <i class="fas fa-qrcode"></i>
+                        <span class="qr-demo-text">ROOM_${room.number}_2026</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== FAQ АККОРДЕОНЫ ====================
+        function initFaq() {
+            document.querySelectorAll('.faq-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    item.classList.toggle('active');
+                });
+            });
+        }
+
+        // ==================== МОБИЛЬДІ МЕНЮ ====================
+        function initMobileMenu() {
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const navMenu = document.getElementById('navMenu');
+            if (mobileBtn && navMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    navMenu.classList.toggle('active');
+                });
+            }
+        }
+
+        // ==================== СТАТИСТИКА АНИМАЦИЯСЫ ====================
+        function animateStats() {
+            const statRooms = document.getElementById('statRooms');
+            const statStudents = document.getElementById('statStudents');
+            const statAttendance = document.getElementById('statAttendance');
+            
+            if (statRooms) animateNumber(statRooms, 0, 4, 1000);
+            if (statStudents) animateNumber(statStudents, 0, 8, 1000);
+            if (statAttendance) animateNumber(statAttendance, 0, 156, 1500);
+        }
+
+        function animateNumber(element, start, end, duration) {
+            const range = end - start;
+            const increment = range / (duration / 16);
+            let current = start;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= end) {
+                    element.textContent = end;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 16);
+        }
+
+        // ==================== БЕТ ЖҮКТЕЛГЕНДЕ ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            initTheme();
+            initMobileMenu();
+            displayClassrooms();
+            initFaq();
+            animateStats();
+            
+            // Тілді орнату
+            const savedLang = localStorage.getItem('language') || 'kk';
+            changeLanguage(savedLang);
+            
+            // Тема ауыстыру батырмасы
+            document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+            
+            // Тіл батырмалары
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    changeLanguage(this.dataset.lang);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Кіру - QR Attendance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* ==================== ROOT VARIABLES ==================== */
+        :root {
+            --primary-color: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary-color: #10b981;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-muted: #9ca3af;
+            --border-color: #e5e7eb;
+            --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            --shadow-primary: 0 10px 25px -3px rgba(79, 70, 229, 0.2);
+            --gradient-secondary: linear-gradient(135deg, #4f46e5, #10b981);
+            --header-height: 70px;
+            --border-radius: 12px;
+            --border-radius-lg: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --card-bg: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border-color: #374151;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            width: 100%;
+        }
+
+        /* ==================== NAVIGATION ==================== */
+        .navbar {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: var(--header-height);
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: rotate(3deg);
+            box-shadow: var(--shadow-primary);
+        }
+
+        .logo-icon i {
+            font-size: 22px;
+            color: white;
+            transform: rotate(-3deg);
+        }
+
+        .logo span {
+            background: var(--gradient-secondary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .nav-menu a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 8px 16px;
+            border-radius: 40px;
+            transition: var(--transition);
+        }
+
+        .nav-menu a:hover {
+            background-color: var(--bg-secondary);
+            color: var(--primary-color);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 4px;
+            background-color: var(--bg-secondary);
+            padding: 4px;
+            border-radius: 40px;
+            border: 1px solid var(--border-color);
+        }
+
+        .lang-btn {
+            padding: 6px 12px;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            transition: var(--transition);
+        }
+
+        .lang-btn.active {
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .theme-toggle {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==================== AUTH SECTION ==================== */
+        .auth-section {
+            min-height: calc(100vh - var(--header-height));
+            display: flex;
+            align-items: center;
+            padding: 60px 0;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .auth-container {
+            max-width: 450px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 40px;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .auth-header-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: var(--shadow-primary);
+        }
+
+        .auth-header-icon i {
+            font-size: 40px;
+            color: white;
+        }
+
+        .auth-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .auth-header p {
+            color: var(--text-secondary);
+        }
+
+        /* ==================== FORM STYLES ==================== */
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .form-group label i {
+            width: 20px;
+            color: var(--primary-color);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .password-field {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 42px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary-color);
+            background-color: var(--bg-secondary);
+        }
+
+        /* ==================== BUTTONS ==================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--gradient-secondary);
+            color: white;
+            box-shadow: var(--shadow-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* ==================== FOOTER ==================== */
+        .auth-footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .auth-footer p {
+            margin-bottom: 8px;
+        }
+
+        .auth-footer a {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .auth-footer small {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* ==================== MESSAGES ==================== */
+        .message-container {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1200;
+            width: 90%;
+            max-width: 400px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        .message {
+            padding: 14px 20px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .message.success { background: linear-gradient(135deg, #10b981, #059669); }
+        .message.error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .message.info { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateX(-50%) scale(1); }
+            to { opacity: 0; transform: translateX(-50%) scale(0.9); }
+        }
+
+        .fade-out {
+            animation: fadeOut 0.3s forwards;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            :root { --header-height: 60px; }
+            .container { padding: 0 16px; }
+            .logo span { display: none; }
+            
+            .nav-menu {
+                position: fixed;
+                top: var(--header-height);
+                left: -100%;
+                width: 100%;
+                background: var(--card-bg);
+                flex-direction: column;
+                padding: 20px;
+                transition: left 0.3s;
+                z-index: 999;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            }
+            .nav-menu.active { left: 0; }
+            .nav-menu a { width: 100%; padding: 12px 16px; justify-content: center; }
+            .mobile-menu-btn { display: flex; align-items: center; justify-content: center; }
+            
+            .auth-card { padding: 28px 24px; }
+        }
+
+        @media (max-width: 576px) {
+            .auth-card { padding: 20px; }
+            .auth-header h2 { font-size: 1.4rem; }
+            .auth-header-icon { width: 60px; height: 60px; }
+            .auth-header-icon i { font-size: 30px; }
+            .form-group input { padding: 12px 16px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon"><i class="fas fa-qrcode"></i></div>
+                    <span>QR Attendance</span>
+                </a>
+                
+                <div class="nav-menu" id="navMenu">
+                    <a href="../index.html" id="navHome">Басты бет</a>
+                    <a href="register.html" id="navRegister">Тіркелу</a>
+                </div>
+                
+                <div class="nav-right">
+                    <div class="language-selector">
+                        <button class="lang-btn" data-lang="kk">ҚАЗ</button>
+                        <button class="lang-btn" data-lang="ru">РУС</button>
+                        <button class="lang-btn" data-lang="en">ENG</button>
+                    </div>
+                    <button class="theme-toggle" id="themeToggleBtn"><i class="fas fa-moon"></i></button>
+                    <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="message-container" id="messageContainer">
+        <div class="message" id="message"></div>
+    </div>
+    
+    <section class="auth-section">
+        <div class="container">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="auth-header-icon"><i class="fas fa-sign-in-alt"></i></div>
+                        <h2 id="loginTitle">Жүйеге кіру</h2>
+                        <p id="loginSubtitle">Email және құпия сөзіңізбен кіріңіз</p>
+                    </div>
+                    
+                    <form class="auth-form" id="loginForm">
+                        <div class="form-group">
+                            <label for="email"><i class="fas fa-envelope"></i> <span id="emailLabel">Email пошта</span></label>
+                            <input type="email" id="email" placeholder="email@university.kz" autocomplete="off" required>
+                        </div>
+                        
+                        <div class="form-group password-field">
+                            <label for="password"><i class="fas fa-lock"></i> <span id="passwordLabel">Құпия сөз</span></label>
+                            <input type="password" id="password" placeholder="••••••••" required>
+                            <button type="button" class="password-toggle" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" id="loginBtn">
+                            <i class="fas fa-sign-in-alt"></i> <span id="loginBtnText">Кіру</span>
+                        </button>
+                    </form>
+                    
+                    <div class="auth-footer">
+                        <p>
+                            <span id="registerLinkText">Аккаунтыңыз жоқ па?</span>
+                            <a href="register.html" id="registerLink">Тіркелу</a>
+                        </p>
+                        <small id="demoNote">Демо кіру: aibek.serik@student.university.kz / student123</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // ==================== ДЕРЕКТЕР (main.js жоқ болса жұмыс істеу үшін) ====================
+        const demoData = {
+            students: [
+                { id: 1, name: "Айбек Серік", email: "aibek.serik@student.university.kz", password: "student123", course: "3", group: "301", status: "active" },
+                { id: 2, name: "Иван Петров", email: "ivan.petrov@student.university.kz", password: "student123", course: "3", group: "302", status: "active" }
+            ],
+            teachers: [
+                { id: 1, name: "Сыдыкова А.Е.", email: "a.sydykova@university.kz", password: "teacher123", subject: "Мобильді қосымшалар", cabinet: "903", status: "active" }
+            ],
+            admins: [
+                { id: 1, name: "Басты Админ", email: "admin@university.kz", password: "admin123", role: "super_admin" }
+            ]
+        };
+
+        function autoLogin(email, password) {
+            // Студент
+            const student = demoData.students.find(s => s.email === email && s.password === password && s.status === 'active');
+            if (student) return { success: true, type: 'student', user: student };
+            
+            // Мұғалім
+            const teacher = demoData.teachers.find(t => t.email === email && t.password === password && t.status === 'active');
+            if (teacher) return { success: true, type: 'teacher', user: teacher };
+            
+            // Админ
+            const admin = demoData.admins.find(a => a.email === email && a.password === password);
+            if (admin) return { success: true, type: 'admin', user: admin };
+            
+            return { success: false };
+        }
+
+        // ==================== ТІЛ АУДАРУ ====================
+        const translations = {
+            kk: {
+                navHome: 'Басты бет', navRegister: 'Тіркелу',
+                loginTitle: 'Жүйеге кіру', loginSubtitle: 'Email және құпия сөзіңізбен кіріңіз',
+                emailLabel: 'Email пошта', passwordLabel: 'Құпия сөз',
+                loginBtnText: 'Кіру', registerLinkText: 'Аккаунтыңыз жоқ па?', registerLink: 'Тіркелу',
+                demoNote: 'Демо кіру: aibek.serik@student.university.kz / student123',
+                emptyFields: 'Email және құпия сөзді толтырыңыз',
+                loginError: 'Қате email немесе құпия сөз',
+                loginSuccess: 'Сәтті кірдіңіз!'
+            },
+            ru: {
+                navHome: 'Главная', navRegister: 'Регистрация',
+                loginTitle: 'Вход в систему', loginSubtitle: 'Войдите с помощью email и пароля',
+                emailLabel: 'Email', passwordLabel: 'Пароль',
+                loginBtnText: 'Войти', registerLinkText: 'Нет аккаунта?', registerLink: 'Регистрация',
+                demoNote: 'Демо вход: aibek.serik@student.university.kz / student123',
+                emptyFields: 'Заполните email и пароль',
+                loginError: 'Неверный email или пароль',
+                loginSuccess: 'Успешный вход!'
+            },
+            en: {
+                navHome: 'Home', navRegister: 'Register',
+                loginTitle: 'Login', loginSubtitle: 'Login with your email and password',
+                emailLabel: 'Email', passwordLabel: 'Password',
+                loginBtnText: 'Login', registerLinkText: "Don't have an account?", registerLink: 'Register',
+                demoNote: 'Demo login: aibek.serik@student.university.kz / student123',
+                emptyFields: 'Please enter email and password',
+                loginError: 'Invalid email or password',
+                loginSuccess: 'Successfully logged in!'
+            }
+        };
+
+        function updateLanguage(lang) {
+            const t = translations[lang];
+            if (!t) return;
+            document.getElementById('navHome').textContent = t.navHome;
+            document.getElementById('navRegister').textContent = t.navRegister;
+            document.getElementById('loginTitle').textContent = t.loginTitle;
+            document.getElementById('loginSubtitle').textContent = t.loginSubtitle;
+            document.getElementById('emailLabel').textContent = t.emailLabel;
+            document.getElementById('passwordLabel').textContent = t.passwordLabel;
+            document.getElementById('loginBtnText').textContent = t.loginBtnText;
+            document.getElementById('registerLinkText').textContent = t.registerLinkText;
+            document.getElementById('registerLink').textContent = t.registerLink;
+            document.getElementById('demoNote').textContent = t.demoNote;
+        }
+
+        // ==================== ТЕМА АУЫСТЫРУ ====================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const icon = document.querySelector('#themeToggleBtn i');
+            if (icon) icon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        // ==================== ХАБАРЛАМА ====================
+        function showMessage(text, type) {
+            const container = document.getElementById('messageContainer');
+            const message = document.getElementById('message');
+            message.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${text}`;
+            message.className = 'message ' + type;
+            container.style.display = 'block';
+            setTimeout(() => {
+                message.classList.add('fade-out');
+                setTimeout(() => {
+                    container.style.display = 'none';
+                    message.classList.remove('fade-out');
+                }, 300);
+            }, 3000);
+        }
+
+        // ==================== БЕТ ЖҮКТЕЛГЕНДЕ ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            initTheme();
+            
+            const savedLang = localStorage.getItem('language') || 'kk';
+            updateLanguage(savedLang);
+            
+            // Тіл батырмалары
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.dataset.lang === savedLang) btn.classList.add('active');
+                btn.addEventListener('click', () => {
+                    const lang = btn.dataset.lang;
+                    localStorage.setItem('language', lang);
+                    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    updateLanguage(lang);
+                });
+            });
+            
+            // Тема ауыстыру
+            document.getElementById('themeToggleBtn').addEventListener('click', function() {
+                const current = document.documentElement.getAttribute('data-theme');
+                const newTheme = current === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                const icon = this.querySelector('i');
+                if (icon) icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            });
+            
+            // Мобильді меню
+            document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+                document.getElementById('navMenu').classList.toggle('active');
+            });
+            
+            // Пароль көру
+            document.getElementById('togglePassword').addEventListener('click', function() {
+                const pwd = document.getElementById('password');
+                const type = pwd.getAttribute('type') === 'password' ? 'text' : 'password';
+                pwd.setAttribute('type', type);
+                this.querySelector('i').className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+            });
+            
+            // Логин формасы
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+                const lang = localStorage.getItem('language') || 'kk';
+                const t = translations[lang];
+                
+                if (!email || !password) {
+                    showMessage(t.emptyFields, 'error');
+                    return;
+                }
+                
+                const loginBtn = document.getElementById('loginBtn');
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + (lang === 'kk' ? 'Кіру...' : lang === 'ru' ? 'Вход...' : 'Logging in...');
+                
+                // Алдымен main.js-тегі функцияны қолдану, егер жоқ болса демо режим
+                if (typeof window.handleLogin === 'function') {
+                    const result = window.handleLogin(email, password, 'student');
+                    if (result && result.success) {
+                        showMessage(t.loginSuccess, 'success');
+                    } else {
+                        showMessage(t.loginError, 'error');
+                        loginBtn.disabled = false;
+                        loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> ' + t.loginBtnText;
+                    }
+                } else {
+                    // Демо режим
+                    const result = autoLogin(email, password);
+                    if (result.success) {
+                        showMessage(t.loginSuccess, 'success');
+                        sessionStorage.setItem('currentUser', JSON.stringify({
+                            type: result.type,
+                            id: result.user.id,
+                            name: result.user.name,
+                            email: result.user.email,
+                            course: result.user.course,
+                            group: result.user.group,
+                            subject: result.user.subject,
+                            cabinet: result.user.cabinet,
+                            role: result.user.role
+                        }));
+                        if (result.type === 'student') {
+                            setTimeout(() => { window.location.href = 'student-dashboard.html'; }, 500);
+                        } else if (result.type === 'teacher') {
+                            setTimeout(() => { window.location.href = 'teacher-dashboard.html'; }, 500);
+                        } else if (result.type === 'admin') {
+                            setTimeout(() => { window.location.href = 'admin-dashboard.html'; }, 500);
+                        }
+                    } else {
+                        showMessage(t.loginError, 'error');
+                        loginBtn.disabled = false;
+                        loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> ' + t.loginBtnText;
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Жоба туралы - QR Attendance</title>
+    <link rel="stylesheet" href="../style/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="../index.html" class="logo"><div class="logo-icon"><i class="fas fa-qrcode"></i></div><span>QR Attendance</span></a>
+                <div class="nav-menu" id="navMenu">
+    <a href="../index.html">
+        <i class="fas fa-home"></i>
+        <span>Басты</span>
+    </a>
+    <div id="roleLinks"></div>
+    <a href="about.html" class="active">
+        <i class="fas fa-info-circle"></i>
+        <span>Жоба туралы</span>
+    </a>
+    <a href="profile.html">
+        <i class="fas fa-user"></i>
+        <span>Профиль</span>
+    </a>
+    <a href="#" id="logoutBtn">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Шығу</span>
+    </a>
+</div>
+                <div class="nav-right">
+                    <div class="language-selector"><button class="lang-btn" data-lang="kk">ҚАЗ</button><button class="lang-btn" data-lang="ru">РУС</button><button class="lang-btn" data-lang="en">ENG</button></div>
+                    <button class="theme-toggle" id="themeToggleBtn"><i class="fas fa-moon"></i></button>
+                    <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="about-page">
+        <div class="container">
+            <div class="about-header"><h1><i class="fas fa-info-circle"></i> Жоба туралы</h1><p>QR Attendance - сабаққа қатысуды тіркеудің заманауи жүйесі</p></div>
+            <div class="about-grid"><div class="about-card"><i class="fas fa-qrcode"></i><h3>QR технологиясы</h3><p>Әр аудиторияның өзінің бірегей QR коды бар. Студенттер бір сканерлеу арқылы сабаққа қатысқанын тіркейді.</p></div><div class="about-card"><i class="fas fa-map-marker-alt"></i><h3>Геолокация</h3><p>Студенттер тек аудитория ішінде тіркеле алады. Алдаудың 95% болдырмайды.</p></div><div class="about-card"><i class="fas fa-chart-line"></i><h3>Аналитика</h3><p>Толық статистика, графиктер, Excel-ге экспорт. Оқытушылар әр сабақтың қатысу тізімін көре алады.</p></div><div class="about-card"><i class="fas fa-language"></i><h3>3 тілде қолдау</h3><p>Қазақ, орыс және ағылшын тілдерінде интерфейс. Халықаралық студенттерге ыңғайлы.</p></div><div class="about-card"><i class="fas fa-shield-alt"></i><h3>Қауіпсіздік</h3><p>JWT аутентификациясы, парольдер хэштелген, әр студент тек өз аккаунтымен кіреді.</p></div><div class="about-card"><i class="fas fa-database"></i><h3>Деректер базасы</h3><p>Барлық деректер MySQL-де сақталады. Кез келген уақытта есеп алуға болады.</p></div></div>
+            <div class="tech-stack"><h2><i class="fas fa-code"></i> Технологиялар</h2><div class="tech-items"><div class="tech-item"><i class="fab fa-html5"></i><span>HTML5</span></div><div class="tech-item"><i class="fab fa-css3-alt"></i><span>CSS3</span></div><div class="tech-item"><i class="fab fa-js"></i><span>JavaScript</span></div><div class="tech-item"><i class="fas fa-database"></i><span>MySQL</span></div><div class="tech-item"><i class="fab fa-node-js"></i><span>Node.js</span></div><div class="tech-item"><i class="fas fa-qrcode"></i><span>QR Code API</span></div><div class="tech-item"><i class="fas fa-chart-line"></i><span>Chart.js</span></div><div class="tech-item"><i class="fas fa-file-excel"></i><span>Excel Export</span></div></div></div>
+        </div>
+    </section>
+
+    <script src="../js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!currentUser) window.location.href = 'login.html';
+            initTheme(); initLanguage(); initMobileMenu();
+            document.getElementById('logoutBtn')?.addEventListener('click', (e) => { e.preventDefault(); sessionStorage.removeItem('currentUser'); window.location.href = '../index.html'; });
+        });
+        function initTheme() { const savedTheme = localStorage.getItem('theme') || 'light'; document.documentElement.setAttribute('data-theme', savedTheme); document.getElementById('themeToggleBtn')?.addEventListener('click', () => { const current = document.documentElement.getAttribute('data-theme'); const newTheme = current === 'light' ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', newTheme); localStorage.setItem('theme', newTheme); }); }
+        function initLanguage() { const savedLang = localStorage.getItem('language') || 'kk'; document.querySelectorAll('.lang-btn').forEach(btn => { if (btn.dataset.lang === savedLang) btn.classList.add('active'); btn.addEventListener('click', function() { document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active')); this.classList.add('active'); localStorage.setItem('language', this.dataset.lang); }); }); }
+        function initMobileMenu() { document.getElementById('mobileMenuBtn')?.addEventListener('click', () => { document.getElementById('navMenu')?.classList.toggle('active'); }); }
+    </script>
+
+    <style>
+        .about-page { padding: 40px 0; }
+        .about-header { text-align: center; margin-bottom: 50px; }
+        .about-header h1 { font-size: 2rem; color: var(--primary-color); margin-bottom: 10px; }
+        .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-bottom: 50px; }
+        .about-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 30px; text-align: center; transition: transform 0.3s; }
+        .about-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+        .about-card i { font-size: 50px; color: var(--primary-color); margin-bottom: 20px; }
+        .about-card h3 { margin-bottom: 15px; font-size: 1.3rem; }
+        .about-card p { color: var(--text-secondary); line-height: 1.6; }
+        .tech-stack { background: var(--bg-secondary); border-radius: 20px; padding: 30px; text-align: center; }
+        .tech-stack h2 { margin-bottom: 25px; }
+        .tech-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+        .tech-item { display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--card-bg); padding: 15px 25px; border-radius: 12px; border: 1px solid var(--border-color); min-width: 100px; }
+        .tech-item i { font-size: 30px; }
+        .tech-item .fa-html5 { color: #e34f26; }
+        .tech-item .fa-css3-alt { color: #264de4; }
+        .tech-item .fa-js { color: #f7df1e; }
+        .tech-item .fa-node-js { color: #339933; }
+        @media (max-width: 768px) { .about-grid { grid-template-columns: 1fr; } .tech-items { gap: 10px; } .tech-item { padding: 10px 15px; min-width: 80px; } }
+    </style>
+</body>
+</html>

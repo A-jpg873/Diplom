@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Аудиториялар - QR Attendance</title>
+    <link rel="stylesheet" href="../style/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="../index.html" class="logo"><div class="logo-icon"><i class="fas fa-qrcode"></i></div><span>QR Attendance</span></a>
+                <div class="nav-menu" id="navMenu">
+    <a href="../index.html">
+        <i class="fas fa-home"></i>
+        <span>Басты</span>
+    </a>
+    <div id="roleLinks"></div>
+    <a href="classrooms.html" class="active">
+        <i class="fas fa-door-open"></i>
+        <span>Аудиториялар</span>
+    </a>
+    <a href="profile.html">
+        <i class="fas fa-user"></i>
+        <span>Профиль</span>
+    </a>
+    <a href="#" id="logoutBtn">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Шығу</span>
+    </a>
+</div>
+                <div class="nav-right">
+                    <div class="language-selector"><button class="lang-btn" data-lang="kk">ҚАЗ</button><button class="lang-btn" data-lang="ru">РУС</button><button class="lang-btn" data-lang="en">ENG</button></div>
+                    <button class="theme-toggle" id="themeToggleBtn"><i class="fas fa-moon"></i></button>
+                    <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="classrooms-page">
+        <div class="container">
+            <div class="page-header"><h1><i class="fas fa-door-open"></i> Аудиториялар</h1><p>Барлығы 4 аудитория, әрқайсысының өз QR коды бар</p></div>
+            <div class="classrooms-list" id="classroomsList"></div>
+        </div>
+    </section>
+
+    <script src="../js/main.js"></script>
+    <script>
+        const rooms = [
+            { id: 903, name: 'Аудитория 903', subject: 'Микроконтроллерлеу', teacher: 'Ізбасар Р.Б.', qrCode: 'ROOM_903_2026', capacity: 30, floor: 9, icon: 'fa-microchip' },
+            { id: 904, name: 'Аудитория 904', subject: 'Мобильді қосымша әзірлеу', teacher: 'Сыдыкова А.Е.', qrCode: 'ROOM_904_2026', capacity: 25, floor: 9, icon: 'fa-mobile-alt' },
+            { id: 905, name: 'Аудитория 905', subject: 'Web бағдарламалау', teacher: 'Смаилова А.М.', qrCode: 'ROOM_905_2026', capacity: 20, floor: 9, icon: 'fa-code' },
+            { id: 906, name: 'Аудитория 906', subject: 'Бұлтты есептеу', teacher: 'Аманкелді Д.Қ.', qrCode: 'ROOM_906_2026', capacity: 25, floor: 9, icon: 'fa-cloud' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!currentUser) window.location.href = 'login.html';
+            initTheme(); initLanguage(); initMobileMenu();
+            displayClassrooms();
+            document.getElementById('logoutBtn')?.addEventListener('click', (e) => { e.preventDefault(); sessionStorage.removeItem('currentUser'); window.location.href = '../index.html'; });
+        });
+
+        function displayClassrooms() {
+            const container = document.getElementById('classroomsList');
+            container.innerHTML = rooms.map(room => `<div class="classroom-detail-card"><div class="classroom-detail-icon"><i class="fas ${room.icon}"></i></div><div class="classroom-detail-info"><h2>${room.name}</h2><p><i class="fas fa-chalkboard-user"></i> ${room.teacher}</p><p><i class="fas fa-book"></i> ${room.subject}</p><p><i class="fas fa-users"></i> Орын саны: ${room.capacity}</p><p><i class="fas fa-layer-group"></i> Қабат: ${room.floor}</p></div><div class="classroom-detail-qr"><div class="qr-canvas" id="qr-${room.id}"></div><div class="qr-text">${room.qrCode}</div><button class="btn-qr-copy" onclick="copyQRCode('${room.qrCode}')"><i class="fas fa-copy"></i> Көшіру</button></div></div>`).join('');
+            setTimeout(() => { rooms.forEach(room => { const container = document.getElementById(`qr-${room.id}`); if (container) { const canvas = document.createElement('canvas'); canvas.width = 150; canvas.height = 150; container.innerHTML = ''; container.appendChild(canvas); QRCode.toCanvas(canvas, room.qrCode, { width: 150, margin: 1 }); } }); }, 100);
+        }
+
+        function copyQRCode(qrCode) { navigator.clipboard.writeText(qrCode); alert('QR код көшірілді: ' + qrCode); }
+        function initTheme() { const savedTheme = localStorage.getItem('theme') || 'light'; document.documentElement.setAttribute('data-theme', savedTheme); document.getElementById('themeToggleBtn')?.addEventListener('click', () => { const current = document.documentElement.getAttribute('data-theme'); const newTheme = current === 'light' ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', newTheme); localStorage.setItem('theme', newTheme); }); }
+        function initLanguage() { const savedLang = localStorage.getItem('language') || 'kk'; document.querySelectorAll('.lang-btn').forEach(btn => { if (btn.dataset.lang === savedLang) btn.classList.add('active'); btn.addEventListener('click', function() { document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active')); this.classList.add('active'); localStorage.setItem('language', this.dataset.lang); }); }); }
+        function initMobileMenu() { document.getElementById('mobileMenuBtn')?.addEventListener('click', () => { document.getElementById('navMenu')?.classList.toggle('active'); }); }
+    </script>
+
+    <style>
+        .classrooms-page { padding: 30px 0; }
+        .page-header { text-align: center; margin-bottom: 40px; }
+        .page-header h1 { font-size: 2rem; color: var(--primary-color); margin-bottom: 10px; }
+        .classrooms-list { display: flex; flex-direction: column; gap: 25px; }
+        .classroom-detail-card { display: flex; gap: 25px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 25px; flex-wrap: wrap; transition: transform 0.3s; }
+        .classroom-detail-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+        .classroom-detail-icon { width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 20px; display: flex; align-items: center; justify-content: center; }
+        .classroom-detail-icon i { font-size: 40px; color: white; }
+        .classroom-detail-info { flex: 1; min-width: 200px; }
+        .classroom-detail-info h2 { color: var(--primary-color); margin-bottom: 10px; }
+        .classroom-detail-info p { margin: 8px 0; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+        .classroom-detail-qr { text-align: center; min-width: 180px; }
+        .qr-canvas { background: white; border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+        .qr-text { font-family: monospace; font-size: 12px; background: var(--bg-secondary); padding: 6px; border-radius: 6px; margin: 10px 0; word-break: break-all; }
+        .btn-qr-copy { background: var(--primary-color); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; width: 100%; }
+        @media (max-width: 768px) { .classroom-detail-card { flex-direction: column; text-align: center; } .classroom-detail-icon { margin: 0 auto; } .classroom-detail-info p { justify-content: center; } }
+    </style>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Профиль - QR Attendance</title>
+    <link rel="stylesheet" href="../style/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+    <div class="container">
+        <div class="nav-content">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon"><i class="fas fa-qrcode"></i></div>
+                <span>QR Attendance</span>
+            </a>
+            <div class="nav-menu" id="navMenu">
+                <a href="../index.html"><i class="fas fa-home"></i><span>Басты</span></a>
+                <div id="roleLinks"></div>
+                <a href="profile.html" class="active"><i class="fas fa-user"></i><span>Профиль</span></a>
+                <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>Шығу</span></a>
+            </div>
+            
+            <div class="nav-right">
+                <div class="language-selector">
+                    <button class="lang-btn" data-lang="kk">ҚАЗ</button>
+                    <button class="lang-btn" data-lang="ru">РУС</button>
+                    <button class="lang-btn" data-lang="en">ENG</button>
+                </div>
+                <button class="theme-toggle" id="themeToggleBtn"><i class="fas fa-moon"></i></button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+    <div class="message-container" id="messageContainer">
+        <div class="message" id="message"></div>
+    </div>
+
+    <section class="dashboard">
+        <div class="container">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="profile-info" id="profileInfo"></div>
+            </div>
+
+            <div class="profile-stats" id="profileStats"></div>
+
+            <div class="profile-cards">
+                <div class="profile-card">
+                    <h3><i class="fas fa-id-card"></i> Жеке ақпарат</h3>
+                    <form id="personalInfoForm">
+                        <div class="form-group">
+                            <label>Аты-жөні</label>
+                            <input type="text" id="fullName" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="email" class="form-control" readonly disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Рөл</label>
+                            <input type="text" id="role" class="form-control" readonly disabled>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Сақтау</button>
+                    </form>
+                </div>
+
+                <div class="profile-card">
+                    <h3><i class="fas fa-lock"></i> Құпия сөзді өзгерту</h3>
+                    <form id="passwordForm">
+                        <div class="form-group">
+                            <label>Ағымдағы құпия сөз</label>
+                            <input type="password" id="currentPassword" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Жаңа құпия сөз</label>
+                            <input type="password" id="newPassword" class="form-control" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label>Жаңа құпия сөзді қайталаңыз</label>
+                            <input type="password" id="confirmPassword" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Өзгерту</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="../js/main.js"></script>
+    <script>
+        
+        // ==================== НАВИГАЦИЯНЫ БАСҚАРУ ====================
+function initNavigation() {
+    const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+    if (!currentUser) return;
+    
+    // Қолданушы түріне қарай сілтемелерді жаңарту
+    const navMenu = document.getElementById('navMenu');
+    if (!navMenu) return;
+    
+    let links = '';
+    
+    if (currentUser.type === 'student') {
+        links = `
+            <a href="../index.html">Басты</a>
+            <a href="student-dashboard.html" ${window.location.pathname.includes('student-dashboard') ? 'class="active"' : ''}>Сканер</a>
+            <a href="schedule.html" ${window.location.pathname.includes('schedule') ? 'class="active"' : ''}>Кесте</a>
+            <a href="profile.html" ${window.location.pathname.includes('profile') ? 'class="active"' : ''}>Профиль</a>
+            <a href="#" id="logoutBtn">Шығу</a>
+        `;
+    } else if (currentUser.type === 'teacher') {
+        links = `
+            <a href="../index.html">Басты</a>
+            <a href="teacher-dashboard.html" ${window.location.pathname.includes('teacher-dashboard') ? 'class="active"' : ''}>Қатысу тізімі</a>
+            <a href="schedule.html" ${window.location.pathname.includes('schedule') ? 'class="active"' : ''}>Кесте</a>
+            <a href="profile.html" ${window.location.pathname.includes('profile') ? 'class="active"' : ''}>Профиль</a>
+            <a href="#" id="logoutBtn">Шығу</a>
+        `;
+    } else if (currentUser.type === 'admin') {
+        links = `
+            <a href="../index.html">Басты</a>
+            <a href="admin-dashboard.html" ${window.location.pathname.includes('admin-dashboard') ? 'class="active"' : ''}>Админ</a>
+            <a href="reports.html" ${window.location.pathname.includes('reports') ? 'class="active"' : ''}>Есептер</a>
+            <a href="profile.html" ${window.location.pathname.includes('profile') ? 'class="active"' : ''}>Профиль</a>
+            <a href="#" id="logoutBtn">Шығу</a>
+        `;
+    }
+    
+    navMenu.innerHTML = links;
+    
+    // Шығу батырмасын байлау
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            sessionStorage.removeItem('currentUser');
+            window.location.href = '../index.html';
+        });
+    }
+}
+
+// Бет жүктелгенде
+document.addEventListener('DOMContentLoaded', initNavigation);
+
+        let currentUser = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            initTheme();
+            initLanguage();
+            initMobileMenu();
+            displayProfileInfo();
+            displayProfileStats();
+            initEventListeners();
+        });
+
+        function displayProfileInfo() {
+            const container = document.getElementById('profileInfo');
+            const roleText = {
+                'student': 'Студент',
+                'teacher': 'Оқытушы',
+                'admin': 'Администратор'
+            };
+            container.innerHTML = `
+                <h2>${currentUser.name}</h2>
+                <p><i class="fas fa-envelope"></i> ${currentUser.email}</p>
+                <p><i class="fas fa-user-tag"></i> ${roleText[currentUser.type] || currentUser.type}</p>
+                <p><i class="fas fa-calendar"></i> Қосылған: ${new Date().toLocaleDateString()}</p>
+            `;
+            document.getElementById('fullName').value = currentUser.name;
+            document.getElementById('email').value = currentUser.email;
+            document.getElementById('role').value = roleText[currentUser.type] || currentUser.type;
+        }
+
+        function displayProfileStats() {
+            let statsHtml = '';
+            if (currentUser.type === 'student') {
+                let attendanceCount = 0;
+                if (typeof window.attendanceDB !== 'undefined') {
+                    attendanceCount = window.attendanceDB.records.filter(r => r.studentId === currentUser.id).length;
+                }
+                statsHtml = `
+                    <div class="stat-card">
+                        <div class="stat-value">${attendanceCount}</div>
+                        <div class="stat-label">Қатысулар саны</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${currentUser.course || '3'}-курс</div>
+                        <div class="stat-label">Курс</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${currentUser.group || '-'}</div>
+                        <div class="stat-label">Топ</div>
+                    </div>
+                `;
+            } else if (currentUser.type === 'teacher') {
+                let classCount = 0;
+                if (typeof window.attendanceDB !== 'undefined') {
+                    classCount = window.attendanceDB.records.filter(r => r.teacherId === currentUser.id).length;
+                }
+                statsHtml = `
+                    <div class="stat-card">
+                        <div class="stat-value">${classCount}</div>
+                        <div class="stat-label">Өткізілген сабақтар</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${currentUser.subject || '-'}</div>
+                        <div class="stat-label">Пән</div>
+                    </div>
+                `;
+            } else {
+                let totalUsers = 0;
+                if (typeof window.studentsDB !== 'undefined') totalUsers += window.studentsDB.users?.length || 0;
+                if (typeof window.teachersDB !== 'undefined') totalUsers += window.teachersDB.users?.length || 0;
+                statsHtml = `
+                    <div class="stat-card">
+                        <div class="stat-value">${totalUsers}</div>
+                        <div class="stat-label">Пайдаланушылар</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${currentUser.role === 'super_admin' ? 'Бас Админ' : 'Админ'}</div>
+                        <div class="stat-label">Рөл</div>
+                    </div>
+                `;
+            }
+            document.getElementById('profileStats').innerHTML = `<div class="stats-grid">${statsHtml}</div>`;
+        }
+
+        document.getElementById('personalInfoForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newName = document.getElementById('fullName').value;
+            if (newName && newName !== currentUser.name) {
+                currentUser.name = newName;
+                sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                if (currentUser.type === 'student' && typeof window.studentsDB !== 'undefined') {
+                    window.studentsDB.updateUser(currentUser.id, { name: newName });
+                } else if (currentUser.type === 'teacher' && typeof window.teachersDB !== 'undefined') {
+                    window.teachersDB.updateTeacher(currentUser.id, { name: newName });
+                } else if (currentUser.type === 'admin' && typeof window.adminDB !== 'undefined') {
+                    window.adminDB.updateAdmin(currentUser.id, { name: newName });
+                }
+                showMessage('Ақпарат жаңартылды', 'success');
+                displayProfileInfo();
+            }
+        });
+
+        document.getElementById('passwordForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newPass = document.getElementById('newPassword').value;
+            const confirmPass = document.getElementById('confirmPassword').value;
+            if (newPass !== confirmPass) {
+                showMessage('Құпия сөздер сәйкес емес', 'error');
+                return;
+            }
+            if (newPass.length < 6) {
+                showMessage('Құпия сөз кемінде 6 символ болуы керек', 'error');
+                return;
+            }
+            if (currentUser.type === 'student' && typeof window.studentsDB !== 'undefined') {
+                window.studentsDB.updateUser(currentUser.id, { password: newPass });
+            } else if (currentUser.type === 'teacher' && typeof window.teachersDB !== 'undefined') {
+                window.teachersDB.updateTeacher(currentUser.id, { password: newPass });
+            } else if (currentUser.type === 'admin' && typeof window.adminDB !== 'undefined') {
+                window.adminDB.updateAdmin(currentUser.id, { password: newPass });
+            }
+            showMessage('Құпия сөз өзгертілді', 'success');
+            document.getElementById('passwordForm').reset();
+        });
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeToggleBtn')?.addEventListener('click', function() {
+                const current = document.documentElement.getAttribute('data-theme');
+                const newTheme = current === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+        }
+
+        function initLanguage() {
+            const savedLang = localStorage.getItem('language') || 'kk';
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.dataset.lang === savedLang) btn.classList.add('active');
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    localStorage.setItem('language', this.dataset.lang);
+                    showMessage('Тіл ауыстырылды', 'success');
+                });
+            });
+        }
+
+        function initMobileMenu() {
+            document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+                document.getElementById('navMenu')?.classList.toggle('active');
+            });
+        }
+
+        function showMessage(text, type) {
+            const container = document.getElementById('messageContainer');
+            const message = document.getElementById('message');
+            message.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${text}`;
+            message.className = 'message ' + type;
+            container.style.display = 'block';
+            setTimeout(() => {
+                message.classList.add('fade-out');
+                setTimeout(() => {
+                    container.style.display = 'none';
+                    message.classList.remove('fade-out');
+                }, 300);
+            }, 3000);
+        }
+
+        document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            sessionStorage.removeItem('currentUser');
+            window.location.href = '../index.html';
+        });
+    </script>
+
+    <style>
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            color: white;
+        }
+        .profile-avatar i {
+            font-size: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            padding: 15px;
+        }
+        .profile-info h2 { margin-bottom: 8px; }
+        .profile-info p { margin: 5px 0; opacity: 0.9; }
+        .profile-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px; }
+        .profile-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 25px; }
+        .profile-card h3 { margin-bottom: 20px; color: var(--primary-color); }
+        .profile-card .form-group { margin-bottom: 15px; }
+        .profile-card .form-control { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); }
+        @media (max-width: 768px) { .profile-header { flex-direction: column; text-align: center; } .profile-cards { grid-template-columns: 1fr; } }
+    </style>
+</body>
+</html>
